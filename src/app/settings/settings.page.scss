@@ -1,0 +1,27 @@
+section {
+  margin-bottom: 24px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+}
+
+.status {
+  min-height: 1.4em;
+  font-weight: 600;
+}
+
+.demo {
+  padding: 8px 12px;
+  border-left: 4px solid var(--ion-color-secondary);
+  background: var(--ion-color-light);
+  color: var(--ion-color-light-contrast);
+}
+
+.token {
+  word-break: break-all;
+  font-size: 0.8rem;
+}
