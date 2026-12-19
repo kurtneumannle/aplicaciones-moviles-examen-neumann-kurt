@@ -1,0 +1,112 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button aria-label="Abrir menú"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Reportes</ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-searchbar
+      placeholder="Buscar por título o dirección"
+      aria-label="Buscar reportes"
+      [debounce]="0"
+      (ionInput)="alEscribir($event)"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content pullingText="Desliza para actualizar" refreshingText="Actualizando..."></ion-refresher-content>
+  </ion-refresher>
+
+  @if (!red.online()) {
+    <ion-item color="warning" lines="none" class="gr-aviso" role="status">
+      <ion-icon aria-hidden="true" name="cloud-offline-outline" slot="start"></ion-icon>
+      <ion-label class="ion-text-wrap">Sin conexión. Tus reportes se guardan en el teléfono y se envían al volver internet.</ion-label>
+    </ion-item>
+  }
+
+  <div class="gr-chips" role="group" aria-label="Filtrar por categoría">
+    @for (c of categorias; track c.valor) {
+      <ion-chip
+        [outline]="categoria() !== c.valor"
+        [color]="categoria() === c.valor ? 'primary' : 'medium'"
+        [attr.aria-pressed]="categoria() === c.valor"
+        (click)="elegirCategoria(c.valor)"
+        role="button"
+        tabindex="0"
+        (keydown.enter)="elegirCategoria(c.valor)"
+      >
+        <ion-icon aria-hidden="true" [name]="c.icono"></ion-icon>
+        <ion-label>{{ c.etiqueta }}</ion-label>
+      </ion-chip>
+    }
+  </div>
+
+  @if (svc.cargando() && svc.reportes().length === 0) {
+    <ion-list aria-label="Cargando reportes" aria-busy="true">
+      @for (n of [1, 2, 3, 4]; track n) {
+        <ion-item>
+          <ion-thumbnail slot="start"><ion-skeleton-text [animated]="true"></ion-skeleton-text></ion-thumbnail>
+          <ion-label>
+            <h2><ion-skeleton-text [animated]="true" style="width: 70%"></ion-skeleton-text></h2>
+            <p><ion-skeleton-text [animated]="true" style="width: 45%"></ion-skeleton-text></p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  } @else if (visibles().length > 0) {
+    <ion-list aria-label="Lista de reportes">
+      @for (r of visibles(); track r.id) {
+        <ion-item button detail="true" [routerLink]="['/reporte', r.id]">
+          <ion-thumbnail slot="start" class="gr-miniatura">
+            @if (r.foto) {
+              <img [src]="r.foto" alt="Foto del reporte" />
+            } @else {
+              <ion-icon [name]="icono(r.categoria)" aria-hidden="true"></ion-icon>
+            }
+          </ion-thumbnail>
+          <ion-label class="ion-text-wrap">
+            <h2 class="gr-titulo">{{ r.titulo }}</h2>
+            <p>{{ etiqueta(r.categoria) }} · {{ r.direccion || r.descripcion }}</p>
+            @if (r.sync === 'pendiente') {
+              <ion-chip outline color="medium" class="gr-pendiente">
+                <ion-icon aria-hidden="true" name="cloud-upload-outline"></ion-icon><ion-label>Por enviar</ion-label>
+              </ion-chip>
+            }
+          </ion-label>
+          <ion-badge slot="end" [color]="color(r.prioridad)">{{ r.prioridad }}</ion-badge>
+        </ion-item>
+      }
+    </ion-list>
+    <ion-infinite-scroll [disabled]="!hayMas()" (ionInfinite)="masResultados($event)">
+      <ion-infinite-scroll-content loadingText="Cargando más reportes..."></ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  } @else {
+    <div class="gr-vacio" role="status">
+      @if (svc.error() && svc.reportes().length === 0) {
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <h2>No pudimos cargar los reportes</h2>
+        <p>{{ svc.error() }}</p>
+        <ion-button (click)="reintentar()">Reintentar</ion-button>
+      } @else if (svc.reportes().length === 0) {
+        <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+        <h2>Aún no hay reportes</h2>
+        <p>Crea el primero para avisar de un problema en tu barrio.</p>
+        <ion-button routerLink="/tabs/nuevo">Crear primer reporte</ion-button>
+      } @else {
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <h2>Sin resultados</h2>
+        <p>Ningún reporte coincide con tu búsqueda.</p>
+        <ion-button fill="outline" (click)="limpiarFiltros()">Limpiar filtros</ion-button>
+      }
+    </div>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="gr-fab">
+    <ion-fab-button routerLink="/tabs/nuevo" aria-label="Crear reporte">
+      <ion-icon aria-hidden="true" name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

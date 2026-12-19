@@ -19,4 +19,21 @@
 
   --ion-background-color: #f4f5f7;
   --ion-font-family: Arial, Helvetica, sans-serif;
+
+  /* Sistema de diseño de GeoReporte: los componentes usan estas variables y no valores sueltos */
+  /* Jerarquía: tres tamaños de texto con función clara */
+  --gr-texto-titulo: 1.125rem;
+  --gr-texto-cuerpo: 1rem;
+  --gr-texto-meta: 0.875rem;
+  /* Ritmo: escala de espaciado de 4 px */
+  --gr-esp-1: 4px;
+  --gr-esp-2: 8px;
+  --gr-esp-3: 16px;
+  --gr-esp-4: 24px;
+  /* Proporción: miniatura 1:1, objetivo táctil mínimo de 44 px, esquinas redondeadas parejas */
+  --gr-miniatura: 64px;
+  --gr-objetivo-tactil: 44px;
+  --gr-radio: 12px;
+  /* Contraste: texto secundario con razón 4,5:1 o más sobre el fondo */
+  --gr-texto-secundario: #4a5560;
 }

@@ -1,6 +1,6 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Geolocation } from '@capacitor/geolocation';
-import { GeoPoint } from '../models/task.model';
+import { GeoPoint } from '../models/reporte.model';
 
 /** Plugin de geolocalización inyectable: en las pruebas se reemplaza por uno falso. */
 export const GEOLOCATION_PLUGIN = new InjectionToken<typeof Geolocation>('GEOLOCATION_PLUGIN', {

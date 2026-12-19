@@ -1,64 +1,70 @@
-# Mis Tareas · examen transversal
+# GeoReporte
 
-Aplicación móvil de tareas con Ionic 9, Angular 22 y Capacitor 8. Examen transversal de Desarrollo de Aplicaciones Móviles (IPSS). Amplía la versión de la Unidad 3 (cámara, GPS, cifrado, usuarios y servicio web) con **notificaciones push, calendario externo y accesibilidad**.
+App móvil para **reportar incidencias urbanas en terreno** (baches, luminarias, basura, seguridad): foto con la cámara, ubicación GPS, dirección y clima del lugar, y envío a una API REST con cola cuando no hay internet. Examen transversal de *Desarrollo de Aplicaciones Móviles* (IPSS, 2026 T3). Autor: Kurt Neumann Lewis.
+
+Ionic 9 · Angular 22 · Capacitor 8 · TypeScript · RxJS y signals.
+
+## Qué hace
+
+| Pantalla | Contenido |
+|---|---|
+| Pestañas (`ion-tabs`) | **Reportes**, **Nuevo** y **Resumen** |
+| Reportes | Lista con miniatura, prioridad y estado de envío; buscador con espera, filtro por categoría, pull-to-refresh, scroll infinito, esqueletos de carga y estados vacío y de error con acción |
+| Nuevo | Formulario reactivo con validaciones, foto (cámara), GPS y enriquecimiento automático (dirección y clima) |
+| Detalle `/reporte/:id` | Ver, editar y eliminar con confirmación |
+| Resumen | Cifras por categoría y prioridad; enlace al mapa de cada reporte |
+| Menú lateral (`ion-menu`) | Navegación, sincronizar ahora, ajustes y acerca de |
+| Ajustes | Texto grande, alto contraste, sincronizar y borrar datos locales |
 
 ## Ejecutar
 
 ```bash
 npm install
-npx ionic serve --port=8100     # o: npx ng serve --port 8100
+npx ionic serve --port=8100        # o: npx ng serve --port 8100
 ```
 
-Abrir `http://localhost:8100`, crear una cuenta (se guarda solo en el navegador) y usar el ícono de engranaje para entrar a **Ajustes**. Funciona sin ninguna cuenta ni credencial: el calendario y las notificaciones parten en modo de ejemplo.
+No necesita cuentas ni claves. Servicios que usa (todos HTTPS y públicos):
 
-## Funcionalidades del examen
-
-| Funcionalidad | Cómo funciona | Modo de ejemplo |
+| Servicio | Para qué | Archivo |
 |---|---|---|
-| Notificaciones push | `@capacitor/push-notifications`: permisos, `register()`, token y eventos de recepción y de toque (`notification.service.ts`) | En el navegador no existe FCM nativo: el botón «Simular notificación» entra por el mismo camino |
-| Recordatorios | `@capacitor/local-notifications`, programados en la fecha de la tarea; llegan con la app en segundo plano (teléfono) | En el navegador, temporizador mientras la app está abierta |
-| Calendario externo | Google Calendar API v3: `GET` para importar y `POST` para crear eventos (`calendar.service.ts`); sin duplicados; se guarda en el dispositivo | `environment.calendar.demo = true`: un interceptor HTTP responde con eventos ficticios |
-| Accesibilidad | WCAG 2.1 AA: idioma, zoom permitido, nombres accesibles, encabezados, foco visible, área táctil de 44 px, mensajes con `aria-live`, texto grande y alto contraste | — |
+| `https://jsonplaceholder.typicode.com/posts` | API REST de reportes: `GET` (paginado), `POST`, `PATCH`, `DELETE` | `src/app/services/reportes-api.service.ts` |
+| `https://nominatim.openstreetmap.org/reverse` | Dirección a partir del GPS | `src/app/services/enriquecimiento.service.ts` |
+| `https://api.open-meteo.com/v1/forecast` | Temperatura y estado del tiempo en el punto | `src/app/services/enriquecimiento.service.ts` |
 
-## Conectar los servicios reales
+**JSONPlaceholder responde como un servicio real pero no guarda lo que recibe.** Por eso la app es *offline-first*: la copia cifrada del teléfono es la fuente de lectura y el servidor solo recibe los cambios.
 
-Estos pasos requieren cuentas propias y **no se han probado** en este proyecto (sin teléfono Android ni proyecto Firebase o Google Cloud).
+### Cambiar de servidor
 
-**Push (Firebase Cloud Messaging, Android)**
+Para usar un servidor con persistencia real (MockAPI, Supabase, Firebase REST) se cambia `apiUrl` en `src/environments/environment.ts` por la URL de un recurso con campos `title`, `body`, `userId` y los extra `categoria`, `prioridad`, `lat`, `lng`. El adaptador está aislado en `ReportesApiService`.
 
-1. Crear un proyecto en Firebase y registrar la app `cl.ipss.neumann.mistareas`.
-2. `npm run build && npx cap add android && npx cap sync`.
-3. Copiar `google-services.json` en `android/app/` (está en `.gitignore`).
-4. Ejecutar en un teléfono (`npx cap run android`), activar las notificaciones en Ajustes y usar el token que aparece para enviar un mensaje de prueba desde la consola de Firebase.
-5. Android 13 o superior pide `POST_NOTIFICATIONS`; la app solicita el permiso al activar.
+## Android e iOS
 
-**Calendario**
+```bash
+npm run build
+npx cap sync
+npx cap open android      # Android Studio
+npx cap open ios          # Xcode (solo en Mac)
+```
 
-1. Habilitar Google Calendar API en Google Cloud y obtener un token OAuth 2.0 con el alcance `calendar.events`.
-2. Poner `demo: false` en `src/environments/environment*.ts`.
-3. Pegar el token en Ajustes. Queda solo en memoria: no se guarda ni se sube al repositorio.
+Permisos declarados: `android/app/src/main/AndroidManifest.xml` (INTERNET, ACCESS_NETWORK_STATE, CAMERA, ACCESS_COARSE/FINE_LOCATION, VIBRATE) e `ios/App/App/Info.plist` (`NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `NSLocationWhenInUseUsageDescription`). **La app no se probó en un emulador Android ni en un teléfono**: no hay Android SDK en el equipo de desarrollo. Las pruebas usan emulación de dispositivos en el navegador (abajo).
 
 ## Pruebas
 
 ```bash
-npx ng test --watch=false   # 72 unitarias (Vitest)
-npm run e2e                 # 13 pruebas en 4 dispositivos emulados (Playwright, usa Microsoft Edge)
-npx ng lint
+npx ng test --watch=false     # 52 pruebas unitarias (Vitest)
+npx playwright test           # 49 pruebas de extremo a extremo + 3 omitidas a propósito
 ```
 
-Las pruebas de extremo a extremo incluyen auditorías con axe-core (reglas WCAG 2.1 A y AA) en ingreso, tareas y ajustes, también en alto contraste, y una prueba de uso solo con teclado. Para emuladores Android con Appium ver `appium/README.md` (no ejecutado).
+Las e2e corren en 4 dispositivos emulados (Pixel 7, Galaxy S9+, iPhone 14, iPad) con geolocalización y cámara simuladas, auditan accesibilidad con axe (WCAG 2.1 AA) y comprueban objetivos táctiles de 44 px. Guardan capturas en `e2e-capturas/` (ignorada por git; las elegidas están en `docs/capturas/`). `docs/red-real.json` es el registro de red de una ejecución con los servicios reales.
 
 ## Estructura
 
 ```
 src/app/
-  core/       cifrado, registro, manejo de errores, calendario de ejemplo (interceptor)
-  services/   notification, calendar, accessibility, task, auth, api, camera, location, storage
-  home/       tareas con foto, ubicación, fecha y botón «Añadir al calendario»
-  settings/   notificaciones, calendario y accesibilidad
-  login/      ingreso y registro
+  core/        interceptor HTTP, cifrado AES-GCM, registro de eventos
+  models/      reporte.model.ts
+  services/    reportes (fachada), reportes-api, enriquecimiento, camera, location, red, haptics, storage, accessibility
+  tabs/ reportes/ nuevo/ detalle/ resumen/ ajustes/   páginas (componentes autónomos, carga diferida)
+src/theme/variables.scss    sistema de diseño (jerarquía, ritmo, proporción, contraste)
+e2e/                        pruebas de extremo a extremo
 ```
-
-## Autor
-
-Kurt Neumann Lewis, Ingeniería en Informática, IPSS.

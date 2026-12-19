@@ -70,14 +70,188 @@ html.high-contrast {
   --ion-color-light-contrast: #fff;
 }
 
-html.high-contrast .task-form {
-  background: #000;
-  border: 2px solid #ffd60a;
-}
-
 /* Texto secundario con contraste AA también en el estilo iOS, cuyo gris por defecto no alcanza 4,5:1 */
 ion-item ion-label p,
-ion-note.gps-note,
-ion-content p.meta {
-  color: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.75) !important; /* Ionic iOS lo fija con mayor especificidad */
+ion-content p.meta,
+.gr-barra-valor,
+.meta {
+  color: var(--gr-texto-secundario) !important; /* Ionic iOS lo fija con mayor especificidad */
+  font-size: var(--gr-texto-meta);
+}
+html.high-contrast ion-item ion-label p,
+html.high-contrast .meta,
+html.high-contrast .gr-barra-valor {
+  color: #e0e0e0 !important;
+}
+
+/* ---------- Componentes de GeoReporte ---------- */
+.gr-titulo,
+.gr-seccion {
+  font-size: var(--gr-texto-titulo);
+  font-weight: 700;
+  color: var(--ion-text-color);
+}
+.gr-seccion {
+  margin: var(--gr-esp-4) 0 var(--gr-esp-2);
+}
+.gr-titulo-grande {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: var(--gr-esp-3) 0 var(--gr-esp-2);
+}
+.gr-miniatura {
+  --size: var(--gr-miniatura);
+  display: grid;
+  place-items: center;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  border-radius: var(--gr-radio);
+  overflow: hidden;
+}
+.gr-miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gr-miniatura ion-icon {
+  font-size: 28px;
+  color: var(--ion-color-primary);
+}
+html.high-contrast .gr-miniatura ion-icon {
+  color: #ffd60a;
+}
+.gr-chips {
+  display: flex;
+  gap: var(--gr-esp-1);
+  overflow-x: auto;
+  padding: var(--gr-esp-2) var(--gr-esp-3);
+}
+.gr-chips ion-chip {
+  flex: none;
+  min-height: var(--gr-objetivo-tactil);
+}
+.gr-aviso {
+  --padding-start: var(--gr-esp-3);
+}
+.gr-vacio {
+  display: grid;
+  justify-items: center;
+  gap: var(--gr-esp-2);
+  padding: var(--gr-esp-4) var(--gr-esp-3);
+  text-align: center;
+}
+.gr-vacio ion-icon {
+  font-size: 64px;
+  color: var(--gr-texto-secundario);
+}
+.gr-vacio h2 {
+  font-size: var(--gr-texto-titulo);
+  font-weight: 700;
+  margin: 0;
+}
+.gr-vacio p {
+  margin: 0;
+  color: var(--gr-texto-secundario);
+}
+.gr-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gr-esp-2);
+  margin: var(--gr-esp-3) 0;
+}
+.gr-foto,
+.gr-foto-grande {
+  position: relative;
+  margin: var(--gr-esp-2) 0 var(--gr-esp-3);
+}
+.gr-foto img,
+.gr-foto-grande {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: var(--gr-radio);
+}
+.gr-foto ion-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.gr-datos {
+  margin: var(--gr-esp-2) 0 var(--gr-esp-3);
+}
+.gr-datos p {
+  margin: var(--gr-esp-1) 0;
+}
+.gr-mensaje {
+  min-height: 1.5rem;
+  color: var(--gr-texto-secundario);
+}
+.gr-cifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gr-esp-2);
+}
+.gr-cifras ion-card {
+  margin: 0;
+  text-align: center;
+}
+.gr-cifra {
+  display: block;
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+}
+html.high-contrast .gr-cifra {
+  color: #ffd60a;
+}
+.gr-barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gr-barras li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 2rem;
+  align-items: center;
+  gap: var(--gr-esp-2);
+  min-height: var(--gr-objetivo-tactil);
+}
+.gr-barra {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+}
+.gr-barra-relleno {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--ion-color-primary);
+}
+html.high-contrast .gr-barra-relleno {
+  background: #ffd60a;
+}
+.gr-barra-valor {
+  text-align: right;
+  font-weight: 700;
+}
+
+.gr-error {
+  margin: var(--gr-esp-1) var(--gr-esp-3) var(--gr-esp-2);
+  font-size: var(--gr-texto-meta);
+  font-weight: 700;
+  color: #b3261e; /* rojo con contraste 4,5:1 o más sobre el fondo claro */
+}
+html.high-contrast .gr-error {
+  color: #ff8a80;
+}
+
+ion-menu-button,
+ion-back-button {
+  min-width: var(--gr-objetivo-tactil);
+  min-height: var(--gr-objetivo-tactil);
+}
+.gr-insignia {
+  margin-right: var(--gr-esp-2);
+  padding: var(--gr-esp-2) var(--gr-esp-3);
+  font-size: var(--gr-texto-cuerpo);
 }

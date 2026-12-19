@@ -1,0 +1,34 @@
+[
+  {
+    "metodo": "GET",
+    "url": "https://jsonplaceholder.typicode.com/posts?_page=1&_limit=20",
+    "estado": 200,
+    "ms": 373,
+    "bytes": 5505,
+    "tipo": "fetch"
+  },
+  {
+    "metodo": "GET",
+    "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=-33.4489&lon=-70.6693&zoom=18&accept-language=es",
+    "estado": 200,
+    "ms": 64,
+    "bytes": 749,
+    "tipo": "fetch"
+  },
+  {
+    "metodo": "GET",
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=-33.4489&longitude=-70.6693&current=temperature_2m,weather_code",
+    "estado": 200,
+    "ms": 1883,
+    "bytes": 370,
+    "tipo": "fetch"
+  },
+  {
+    "metodo": "POST",
+    "url": "https://jsonplaceholder.typicode.com/posts",
+    "estado": 201,
+    "ms": 418,
+    "bytes": 228,
+    "tipo": "fetch"
+  }
+]

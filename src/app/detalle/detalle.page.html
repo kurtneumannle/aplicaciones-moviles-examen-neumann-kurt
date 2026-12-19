@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/reportes" text="Volver"></ion-back-button></ion-buttons>
+    <ion-title>Reporte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (reporte(); as r) {
+    @if (r.foto) {
+      <img class="gr-foto-grande" [src]="r.foto" alt="Foto del reporte" />
+    }
+    @if (!editando()) {
+      <h1 class="gr-titulo-grande">{{ r.titulo }}</h1>
+      <p>
+        <ion-badge [color]="color(r.prioridad)">Prioridad {{ r.prioridad }}</ion-badge>
+        <ion-chip outline color="medium"><ion-label>{{ etiqueta(r.categoria) }}</ion-label></ion-chip>
+        @if (r.sync === 'pendiente') {
+          <ion-chip outline color="medium"><ion-icon aria-hidden="true" name="cloud-upload-outline"></ion-icon><ion-label>Por enviar</ion-label></ion-chip>
+        }
+      </p>
+      <p>{{ r.descripcion }}</p>
+      @if (r.direccion || r.ubicacion || r.clima) {
+        <ion-card>
+          <ion-card-content>
+            @if (r.direccion) { <p><ion-icon aria-hidden="true" name="location-outline"></ion-icon> {{ r.direccion }}</p> }
+            @if (r.ubicacion) { <p class="meta">GPS: {{ r.ubicacion.lat.toFixed(5) }}, {{ r.ubicacion.lng.toFixed(5) }}</p> }
+            @if (r.clima) { <p class="meta"><ion-icon aria-hidden="true" name="partly-sunny-outline"></ion-icon> {{ r.clima.temperaturaC }} °C · {{ r.clima.descripcion }} al reportar</p> }
+          </ion-card-content>
+        </ion-card>
+      }
+      <p class="meta">Creado el {{ r.creadoEn | date: 'dd-MM-yyyy HH:mm' }}</p>
+      <div class="gr-acciones">
+        <ion-button fill="outline" (click)="editar()"><ion-icon aria-hidden="true" slot="start" name="create-outline"></ion-icon>Editar</ion-button>
+        <ion-button fill="outline" color="danger" (click)="confirmarEliminar()"><ion-icon aria-hidden="true" slot="start" name="trash-outline"></ion-icon>Eliminar</ion-button>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="guardarCambios()" novalidate>
+        <ion-item><ion-input label="Título" labelPlacement="stacked" formControlName="titulo" maxlength="60"></ion-input></ion-item>
+        <ion-item><ion-textarea label="Descripción" labelPlacement="stacked" formControlName="descripcion" [rows]="3" maxlength="300"></ion-textarea></ion-item>
+        <ion-item>
+          <ion-select label="Categoría" labelPlacement="stacked" formControlName="categoria" interface="popover">
+            @for (c of categorias; track c.valor) { <ion-select-option [value]="c.valor">{{ c.etiqueta }}</ion-select-option> }
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-select label="Prioridad" labelPlacement="stacked" formControlName="prioridad" interface="popover">
+            @for (p of prioridades; track p.valor) { <ion-select-option [value]="p.valor">{{ p.etiqueta }}</ion-select-option> }
+          </ion-select>
+        </ion-item>
+        <div class="gr-acciones">
+          <ion-button type="submit">Guardar cambios</ion-button>
+          <ion-button type="button" fill="outline" (click)="editando.set(false)">Cancelar</ion-button>
+        </div>
+      </form>
+    }
+  } @else {
+    <div class="gr-vacio" role="status">
+      <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+      <h2>No encontramos este reporte</h2>
+      <ion-button routerLink="/tabs/reportes">Volver a la lista</ion-button>
+    </div>
+  }
+</ion-content>

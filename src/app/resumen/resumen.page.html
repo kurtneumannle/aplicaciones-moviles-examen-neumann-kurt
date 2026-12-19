@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-menu-button aria-label="Abrir menú"></ion-menu-button></ion-buttons>
+    <ion-title>Resumen</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="gr-cifras" role="group" aria-label="Totales" tabindex="0">
+    <ion-card><ion-card-content><span class="gr-cifra">{{ total() }}</span><span class="meta">reportes</span></ion-card-content></ion-card>
+    <ion-card><ion-card-content><span class="gr-cifra">{{ svc.pendientes() }}</span><span class="meta">por enviar</span></ion-card-content></ion-card>
+  </div>
+
+  <h2 class="gr-seccion">Por categoría</h2>
+  <ul class="gr-barras" aria-label="Reportes por categoría">
+    @for (c of porCategoria(); track c.valor) {
+      <li>
+        <span class="gr-barra-nombre"><ion-icon [name]="c.icono" aria-hidden="true"></ion-icon> {{ c.etiqueta }}</span>
+        <span class="gr-barra"><span class="gr-barra-relleno" [style.width.%]="porcentaje(c.cantidad)"></span></span>
+        <span class="gr-barra-valor">{{ c.cantidad }}</span>
+      </li>
+    }
+  </ul>
+
+  <h2 class="gr-seccion">Por prioridad</h2>
+  <div class="gr-prioridades">
+    @for (p of porPrioridad(); track p.valor) {
+      <ion-badge [color]="p.color" class="gr-insignia">{{ p.etiqueta }}: {{ p.cantidad }}</ion-badge>
+    }
+  </div>
+
+  <h2 class="gr-seccion">Reportes con ubicación</h2>
+  @if (conUbicacion().length === 0) {
+    <p class="meta">Aún no hay reportes con ubicación. Usa «Usar mi ubicación» al crear uno.</p>
+  } @else {
+    <ion-list>
+      @for (r of conUbicacion(); track r.id) {
+        <ion-item [href]="enlaceMapa(r.ubicacion!.lat, r.ubicacion!.lng)" target="_blank" rel="noopener" detail="true">
+          <ion-icon name="map-outline" slot="start" aria-hidden="true"></ion-icon>
+          <ion-label class="ion-text-wrap"><h3>{{ r.titulo }}</h3><p>{{ r.direccion || 'Ver en el mapa' }}</p></ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>

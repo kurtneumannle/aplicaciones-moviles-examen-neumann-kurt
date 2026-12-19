@@ -1,0 +1,27 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/reportes" text="Volver"></ion-back-button></ion-buttons>
+    <ion-title>Ajustes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <h2 class="gr-seccion">Accesibilidad</h2>
+  <ion-list>
+    <ion-item>
+      <ion-toggle [checked]="a11y.largeText()" (ionChange)="a11y.setLargeText($any($event).detail.checked)">Texto grande</ion-toggle>
+    </ion-item>
+    <ion-item>
+      <ion-toggle [checked]="a11y.highContrast()" (ionChange)="a11y.setHighContrast($any($event).detail.checked)">Alto contraste</ion-toggle>
+    </ion-item>
+  </ion-list>
+
+  <h2 class="gr-seccion">Servidor</h2>
+  <p class="meta">API REST de reportes: {{ servidor }}</p>
+  <ion-button fill="outline" (click)="sincronizar()"><ion-icon aria-hidden="true" slot="start" name="sync-outline"></ion-icon>Sincronizar ahora</ion-button>
+
+  <h2 class="gr-seccion">Datos del teléfono</h2>
+  <ion-button fill="outline" color="danger" (click)="borrarLocal()"><ion-icon aria-hidden="true" slot="start" name="trash-outline"></ion-icon>Borrar reportes guardados</ion-button>
+
+  <p class="gr-mensaje" role="status" aria-live="polite">{{ mensaje() }}</p>
+</ion-content>

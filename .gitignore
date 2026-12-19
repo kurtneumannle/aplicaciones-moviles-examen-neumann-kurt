@@ -79,3 +79,12 @@ GoogleService-Info.plist
 *service-account*.json
 .env
 .env.*
+
+# Capturas completas de las pruebas e2e (las elegidas viven en docs/capturas)
+/e2e-capturas
+/android/app/src/main/assets/public
+/android/.gradle
+/android/build
+/android/app/build
+/ios/App/App/public
+/ios/App/Pods

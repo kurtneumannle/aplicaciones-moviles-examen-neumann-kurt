@@ -8,7 +8,7 @@ import { IonicModule, IonicRouteStrategy } from '@ionic/angular/lazy';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { GlobalErrorHandler } from './core/global-error-handler';
-import { demoCalendarInterceptor } from './core/demo-calendar.interceptor';
+import { apiInterceptor } from './core/api.interceptor';
 
 @NgModule({
   declarations: [AppComponent],
@@ -16,7 +16,7 @@ import { demoCalendarInterceptor } from './core/demo-calendar.interceptor';
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: ErrorHandler, useClass: GlobalErrorHandler }, // errores no controlados al registro
-    provideHttpClient(withInterceptors([demoCalendarInterceptor])), // API externa y calendario de ejemplo
+    provideHttpClient(withInterceptors([apiInterceptor])), // cliente HTTP con interceptor propio
   ],
   bootstrap: [AppComponent],
 })

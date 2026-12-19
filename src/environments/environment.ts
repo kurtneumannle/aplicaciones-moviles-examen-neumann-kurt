@@ -1,12 +1,13 @@
 export const environment = {
   production: false,
-  // API pública de pruebas (simula un servicio REST). Solo HTTPS.
+  /**
+   * API REST de reportes (CRUD). Servidor de ejemplo JSONPlaceholder: responde como un servicio real pero no
+   * guarda lo que se le envía. Para un servidor propio (MockAPI, Supabase, Firebase) cambiar esta URL por la
+   * del recurso, con el mismo formato (README, sección «Cambiar de servidor»).
+   */
   apiUrl: 'https://jsonplaceholder.typicode.com',
-  // Calendario externo (Google Calendar API v3). Con demo: true las llamadas GET/POST las responde
-  // un calendario de ejemplo dentro de la app; con demo: false van a Google y piden un token OAuth 2.0.
-  calendar: {
-    demo: true,
-    apiUrl: 'https://www.googleapis.com/calendar/v3',
-    calendarId: 'primary'
-  }
+  /** Geocodificación inversa (dirección a partir del GPS): Nominatim de OpenStreetMap, sin clave. */
+  geocodingUrl: 'https://nominatim.openstreetmap.org',
+  /** Clima actual: Open-Meteo, sin clave. */
+  climaUrl: 'https://api.open-meteo.com/v1',
 };

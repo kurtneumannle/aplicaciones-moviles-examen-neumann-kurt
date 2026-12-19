@@ -1,0 +1,81 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-menu-button aria-label="Abrir menú"></ion-menu-button></ion-buttons>
+    <ion-title>Nuevo reporte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <ion-item [class.ion-invalid]="campoInvalido('titulo')">
+      <ion-input label="Título" labelPlacement="stacked" formControlName="titulo" placeholder="Ej.: Bache en la calzada" maxlength="60" required></ion-input>
+    </ion-item>
+    @if (campoInvalido('titulo')) {
+      <p class="gr-error" role="alert">Escribe un título de 5 a 60 caracteres.</p>
+    }
+
+    <ion-item [class.ion-invalid]="campoInvalido('descripcion')">
+      <ion-textarea label="Descripción" labelPlacement="stacked" formControlName="descripcion" placeholder="¿Qué ocurre y desde cuándo?" [rows]="3" maxlength="300" required></ion-textarea>
+    </ion-item>
+    @if (campoInvalido('descripcion')) {
+      <p class="gr-error" role="alert">Cuéntanos más: entre 10 y 300 caracteres.</p>
+    }
+
+    <ion-item>
+      <ion-select label="Categoría" labelPlacement="stacked" formControlName="categoria" interface="popover">
+        @for (c of categorias; track c.valor) {
+          <ion-select-option [value]="c.valor">{{ c.etiqueta }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-select label="Prioridad" labelPlacement="stacked" formControlName="prioridad" interface="popover">
+        @for (p of prioridades; track p.valor) {
+          <ion-select-option [value]="p.valor">{{ p.etiqueta }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <div class="gr-acciones">
+      <ion-button type="button" fill="outline" (click)="tomarFoto()">
+        <ion-icon aria-hidden="true" slot="start" name="camera-outline"></ion-icon>Tomar foto
+      </ion-button>
+      <ion-button type="button" fill="outline" (click)="usarUbicacion()">
+        <ion-icon aria-hidden="true" slot="start" name="locate-outline"></ion-icon>Usar mi ubicación
+      </ion-button>
+    </div>
+
+    @if (foto(); as f) {
+      <div class="gr-foto">
+        <img [src]="f" alt="Vista previa de la foto del reporte" />
+        <ion-button type="button" fill="clear" color="danger" (click)="quitarFoto()" aria-label="Quitar foto">
+          <ion-icon aria-hidden="true" slot="icon-only" name="close-circle-outline"></ion-icon>
+        </ion-button>
+      </div>
+    }
+
+    @if (ubicacion()) {
+      <ion-card class="gr-datos">
+        <ion-card-content>
+          <p><ion-icon aria-hidden="true" name="location-outline"></ion-icon> <strong>{{ direccion() || (buscandoDatos() ? 'Buscando dirección...' : 'Dirección no disponible') }}</strong></p>
+          <p class="meta">GPS: {{ coordenadas() }}</p>
+          <p class="meta">
+            <ion-icon aria-hidden="true" name="partly-sunny-outline"></ion-icon>
+            @if (clima(); as c) {
+              {{ c.temperaturaC }} °C · {{ c.descripcion }}
+            } @else {
+              {{ buscandoDatos() ? 'Buscando clima...' : 'Clima no disponible' }}
+            }
+          </p>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <p class="gr-mensaje" role="status" aria-live="polite">{{ mensaje() }}</p>
+
+    <ion-button type="submit" expand="block" [disabled]="guardando()">
+      @if (guardando()) { <ion-spinner name="dots"></ion-spinner> } @else { Guardar reporte }
+    </ion-button>
+  </form>
+</ion-content>
